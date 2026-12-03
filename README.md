@@ -11,14 +11,6 @@ A corporate Facility Management System (FMS) for a 19-floor corporate building, 
   - `db/migrations/001_init_postgres.sql` & `db/migrations/001_init_mysql.sql` — Production PostgreSQL and MySQL 8+ schema migrations.
   - `db/seeds/001_seed.sql` — SQL seed script for all 19 floors and sample tenant offices.
 
-## Default Seeded Credentials
-
-| Role | Username | Email | Password |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `admin` | `admin@ayalcorp.com` | `Admin@123` |
-| **Front Desk Officer** | `frontdesk` | `frontdesk@ayalcorp.com` | `FrontDesk@123` |
-
-> Public self-registration is disabled. Only an **Admin** can create new user accounts from **User Management**.
 
 ## Running Locally
 
