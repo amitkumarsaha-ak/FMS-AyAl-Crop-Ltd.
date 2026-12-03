@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-primary: #17542D;
+  --brand-primary-hover: #114022;
+  --brand-primary-light: #E8F3EC;
+  --brand-primary-subtle: #F3F9F5;
+  --brand-secondary: #1E6B3B;
+  --brand-accent: #0F766E;
+  --surface-base: #F8FAFC;
+  --surface-card: #FFFFFF;
+  --surface-border: #E2E8F0;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--surface-base);
+  color: #0F172A;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.dark body {
+  background-color: var(--surface-base);
+  color: #F1F5F9;
+}
+
+/* Global corporate dark-mode surface, border, typography, and form harmonization */
+.dark .bg-white {
+  background-color: #111827;
+}
+
+.dark .bg-white\/95 {
+  background-color: rgba(17, 24, 39, 0.95);
+}
+
+.dark .bg-slate-50,
+.dark .bg-slate-50\/50 {
+  background-color: #1A2333;
+}
+
+.dark .bg-slate-100 {
+  background-color: #1F2937;
+}
+
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-50\/70:hover {
+  background-color: #1E293B;
+}
+
+.dark .hover\:bg-slate-100:hover {
+  background-color: #263347;
+}
+
+.dark .border-slate-200,
+.dark .border-slate-100 {
+  border-color: #1F2937;
+}
+
+.dark .border-slate-300 {
+  border-color: #334155;
+}
+
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1F2937;
+}
+
+.dark .text-slate-900 {
+  color: #F8FAFC;
+}
+
+.dark .text-slate-800 {
+  color: #E2E8F0;
+}
+
+.dark .text-slate-700 {
+  color: #CBD5E1;
+}
+
+.dark .text-slate-600 {
+  color: #94A3B8;
+}
+
+.dark .text-slate-500 {
+  color: #94A3B8;
+}
+
+.dark .text-slate-400 {
+  color: #64748B;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #0F172A;
+  color: #F1F5F9;
+  border-color: #334155;
+}
+
+.dark input::placeholder {
+  color: #64748B;
+}
+
+/* Subtle corporate scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
