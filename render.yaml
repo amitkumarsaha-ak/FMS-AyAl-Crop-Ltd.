@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: ayal-fms-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 12h
+      - key: REMEMBER_ME_EXPIRES_IN
+        value: 30d
+      - key: CORS_ORIGIN
+        value: https://fms-ay-al-crop-ltd.vercel.app
+      - key: DB_PATH
+        value: ./data/ayal_fms.db

@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "AYAL Crop Limited - Facility Management System Backend API",
   "main": "dist/server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
