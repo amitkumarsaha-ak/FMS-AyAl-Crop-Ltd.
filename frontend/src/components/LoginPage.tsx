@@ -68,7 +68,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-surface-base">
       {/* Left Split: Corporate Hero Image Panel */}
-      <div className="lg:w-1/2 relative min-h-[260px] lg:min-h-screen overflow-hidden bg-slate-900">
+      <div className="lg:w-1/2 relative min-h-[200px] sm:min-h-[260px] lg:min-h-screen overflow-hidden bg-slate-900">
         <img
           src="/images/ayal-building-hero.webp"
           alt="AYAL Crop Limited Corporate Building"
@@ -78,13 +78,13 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
       </div>
 
       {/* Right Split: Login Form */}
-      <div className="lg:w-1/2 flex items-center justify-center p-6 sm:p-12 bg-white relative">
+      <div className="lg:w-1/2 flex-1 flex items-center justify-center p-5 sm:p-10 lg:p-12 bg-white relative">
         <button
           type="button"
           onClick={toggleTheme}
           title={mode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           aria-label={mode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          className="absolute top-5 right-5 p-2.5 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition"
+          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 p-2 sm:p-2.5 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition"
         >
           {mode === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
         </button>
@@ -157,7 +157,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="inline-flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -194,9 +194,9 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
       {/* Forgot Password Modal */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-md p-6 space-y-4">
-            <div className="flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-lg bg-brand-primary-light text-brand-primary">
                   <KeyRound className="w-5 h-5" />

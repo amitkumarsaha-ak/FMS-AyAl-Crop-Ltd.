@@ -234,11 +234,10 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
 
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-sm ${
-            feedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-red-50 border-red-200 text-red-700'
-          }`}
+          className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-sm ${feedback.type === 'success'
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            : 'bg-red-50 border-red-200 text-red-700'
+            }`}
         >
           {feedback.type === 'success' ? (
             <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -368,11 +367,10 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
                     return (
                       <label
                         key={o.id}
-                        className={`flex items-start gap-2.5 p-2 rounded-lg border text-xs cursor-pointer transition select-none ${
-                          checked
-                            ? 'bg-brand-primary-light/60 border-brand-primary text-slate-900 font-medium'
-                            : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
-                        }`}
+                        className={`flex items-start gap-2.5 p-2 rounded-lg border text-xs cursor-pointer transition select-none ${checked
+                          ? 'bg-brand-primary-light/60 border-brand-primary text-slate-900 font-medium'
+                          : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                          }`}
                       >
                         <input
                           type="checkbox"
@@ -397,7 +395,7 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-primary hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-sm transition disabled:opacity-60"
+            className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-primary hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-sm transition disabled:opacity-60"
           >
             <UserPlus className="w-4 h-4" />
             {submitting ? 'Creating...' : 'Create User Account'}
@@ -405,8 +403,90 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
         </div>
       </form>
 
-      {/* User List Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      {/* User List Mobile Cards */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+            Loading users...
+          </div>
+        ) : (
+          users.map((u) => (
+            <div
+              key={u.id}
+              className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 shadow-sm"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-900 truncate">{u.fullName}</p>
+                  <p className="text-xs text-slate-500 truncate">{u.email}</p>
+                </div>
+                <button
+                  type="button"
+                  disabled={u.id === currentUserId}
+                  onClick={() => handleToggleStatus(u)}
+                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition ${u.status === 'Active'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-red-50 text-red-700 border border-red-200'
+                    } disabled:opacity-60 disabled:cursor-not-allowed`}
+                >
+                  {u.status}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <p className="text-slate-400">Username</p>
+                  <p className="font-mono text-slate-700 truncate">{u.username}</p>
+                </div>
+                <div>
+                  <p className="text-slate-400">Phone</p>
+                  <p className="text-slate-600 truncate">{u.phone}</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${u.role === 'Admin'
+                    ? 'bg-brand-primary-light text-brand-primary border border-brand-primary/20'
+                    : u.role === 'Corporate User'
+                      ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                      : 'bg-sky-50 text-sky-700 border border-sky-200'
+                    }`}
+                >
+                  <Shield className="w-3 h-3" />
+                  {u.role}
+                </span>
+
+                <div className="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingUser({ ...u });
+                      setEditNewPassword('');
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={u.id === currentUserId}
+                    onClick={() => handleDeleteUser(u)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-xs font-medium text-red-600 disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* User List Table (Tablet / Laptop / Desktop) */}
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
         <table className="min-w-full divide-y divide-slate-200 text-sm">
           <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
             <tr>
@@ -437,13 +517,12 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
                   <td className="px-4 py-3 whitespace-nowrap">
                     <div className="flex flex-col items-start gap-1">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                          u.role === 'Admin'
-                            ? 'bg-brand-primary-light text-brand-primary border border-brand-primary/20'
-                            : u.role === 'Corporate User'
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${u.role === 'Admin'
+                          ? 'bg-brand-primary-light text-brand-primary border border-brand-primary/20'
+                          : u.role === 'Corporate User'
                             ? 'bg-amber-50 text-amber-700 border border-amber-200'
                             : 'bg-sky-50 text-sky-700 border border-sky-200'
-                        }`}
+                          }`}
                       >
                         <Shield className="w-3 h-3" />
                         {u.role}
@@ -453,8 +532,8 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
                           {(u.officeNames && u.officeNames.length > 0
                             ? u.officeNames
                             : u.officeName
-                            ? [u.officeName]
-                            : []
+                              ? [u.officeName]
+                              : []
                           ).map((name, idx) => (
                             <span
                               key={idx}
@@ -478,11 +557,10 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
                           ? 'Cannot disable your own active account'
                           : 'Click to toggle status'
                       }
-                      className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold transition ${
-                        u.status === 'Active'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                          : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
-                      } disabled:opacity-60 disabled:cursor-not-allowed`}
+                      className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold transition ${u.status === 'Active'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                        : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
+                        } disabled:opacity-60 disabled:cursor-not-allowed`}
                     >
                       {u.status}
                     </button>
@@ -525,10 +603,10 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
 
       {/* Edit User Modal */}
       {editingUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4">
           <form
             onSubmit={handleSaveEdit}
-            className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-6 space-y-4"
+            className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4"
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-lg font-bold text-slate-900">Edit Staff Account</h3>
@@ -585,7 +663,7 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
                       officeIds:
                         nextRole === 'Corporate User'
                           ? editingUser.officeIds ??
-                            (editingUser.officeId ? [editingUser.officeId] : [])
+                          (editingUser.officeId ? [editingUser.officeId] : [])
                           : [],
                     });
                   }}
@@ -615,11 +693,10 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
                       return (
                         <label
                           key={o.id}
-                          className={`flex items-start gap-2 p-2 rounded-lg border text-xs cursor-pointer transition select-none ${
-                            checked
-                              ? 'bg-brand-primary-light/60 border-brand-primary text-slate-900 font-medium'
-                              : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
-                          }`}
+                          className={`flex items-start gap-2 p-2 rounded-lg border text-xs cursor-pointer transition select-none ${checked
+                            ? 'bg-brand-primary-light/60 border-brand-primary text-slate-900 font-medium'
+                            : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                            }`}
                         >
                           <input
                             type="checkbox"

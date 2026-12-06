@@ -170,7 +170,7 @@ export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowV
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
           Guest Check-In &amp; Check-Out
         </h1>
         <p className="text-sm text-slate-500">
@@ -180,11 +180,10 @@ export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowV
 
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-sm ${
-            feedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-red-50 border-red-200 text-red-700'
-          }`}
+          className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-sm ${feedback.type === 'success'
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            : 'bg-red-50 border-red-200 text-red-700'
+            }`}
         >
           {feedback.type === 'success' ? (
             <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -210,7 +209,7 @@ export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowV
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1">
               <Clock className="w-3.5 h-3.5 text-brand-primary" />
               Auto Timestamp
@@ -355,7 +354,7 @@ export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowV
           <button
             type="submit"
             disabled={submitting || !selectedCompanyId || !cardId}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-primary hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-primary hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <UserPlus className="w-4 h-4" />
             {submitting ? 'Checking In...' : 'Check In Visitor & Issue Card'}
@@ -365,30 +364,28 @@ export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowV
 
       {/* Active Visitors & Quick Check-Out */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-slate-900">
             {listFilter === 'Checked-In' ? 'Currently Inside Building' : 'All Recent Visitors'}
           </h2>
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 text-xs font-medium">
+          <div className="self-start sm:self-auto inline-flex rounded-lg border border-slate-200 bg-white p-1 text-xs font-medium">
             <button
               type="button"
               onClick={() => setListFilter('Checked-In')}
-              className={`px-3 py-1.5 rounded-md transition ${
-                listFilter === 'Checked-In'
-                  ? 'bg-brand-primary text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              className={`px-3 py-1.5 rounded-md transition ${listFilter === 'Checked-In'
+                ? 'bg-brand-primary text-white'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
             >
               Currently Inside
             </button>
             <button
               type="button"
               onClick={() => setListFilter('ALL')}
-              className={`px-3 py-1.5 rounded-md transition ${
-                listFilter === 'ALL'
-                  ? 'bg-brand-primary text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              className={`px-3 py-1.5 rounded-md transition ${listFilter === 'ALL'
+                ? 'bg-brand-primary text-white'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
             >
               All Logs
             </button>
