@@ -17,6 +17,7 @@ const VISITOR_SELECT = `
     o.suite_number AS suiteNumber,
     v.card_id AS cardId,
     c.card_number AS cardNumber,
+    c.card_seq AS cardSeq,
     v.check_in_at AS checkInAt,
     v.check_out_at AS checkOutAt,
     v.status,
@@ -199,7 +200,7 @@ export function exportVisitorsCsv(req: AuthenticatedRequest, res: Response): voi
 }
 
 export function listCards(req: AuthenticatedRequest, res: Response): void {
-  const conditions: string[] = ['(vc.office_id IS NULL OR o.deleted_at IS NULL)'];
+  const conditions: string[] = ['vc.deleted_at IS NULL', '(vc.office_id IS NULL OR o.deleted_at IS NULL)'];
   const params: (string | number)[] = [];
 
   if (typeof req.query.status === 'string' && req.query.status.trim()) {
@@ -219,11 +220,11 @@ export function listCards(req: AuthenticatedRequest, res: Response): void {
 
   const whereClause = `WHERE ${conditions.join(' AND ')}`;
   const sql = `
-    SELECT vc.id, vc.card_number AS cardNumber, vc.office_id AS officeId, vc.status, vc.updated_at AS updatedAt
+    SELECT vc.id, vc.card_number AS cardNumber, vc.card_seq AS cardSeq, vc.office_id AS officeId, vc.status, vc.updated_at AS updatedAt
     FROM visitor_cards vc
     LEFT JOIN offices o ON vc.office_id = o.id
     ${whereClause}
-    ORDER BY CAST(vc.card_number AS INTEGER) ASC
+    ORDER BY COALESCE(vc.card_seq, CAST(vc.card_number AS INTEGER)) ASC, vc.id ASC
   `;
   const cards = db.prepare(sql).all(...params);
   res.json({ cards });
@@ -249,7 +250,7 @@ export function checkInVisitor(req: AuthenticatedRequest, res: Response): void {
   const effectiveFloor = data.floorNumber ?? office.floor_number;
 
   const card = db
-    .prepare('SELECT id, card_number, office_id, status FROM visitor_cards WHERE id = ?')
+    .prepare('SELECT id, card_number, office_id, status FROM visitor_cards WHERE id = ? AND deleted_at IS NULL')
     .get(data.cardId) as
     | { id: number; card_number: string; office_id: number | null; status: string }
     | undefined;

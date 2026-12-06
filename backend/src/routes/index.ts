@@ -17,6 +17,7 @@ import {
   updateOffice,
   deleteOffice,
   addOfficeCards,
+  deleteOfficeCard,
 } from '../controllers/officeController';
 import {
   listUsers,
@@ -46,6 +47,7 @@ router.patch('/visitors/:id/check-out', requireRole('Admin', 'Front Desk Officer
 router.delete('/visitors/:id', requireRole('Admin'), deleteVisitor);
 
 router.get('/cards', listCards);
+router.delete('/cards/:id', requireRole('Admin'), deleteOfficeCard);
 
 // Floors & Offices (Read for all authenticated; Write for Admin only)
 router.get('/floors', listFloors);

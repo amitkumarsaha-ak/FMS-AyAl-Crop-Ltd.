@@ -39,6 +39,7 @@ export interface Office {
 export interface VisitorCard {
   id: number;
   cardNumber: string;
+  cardSeq?: number | null;
   officeId?: number | null;
   status: 'Available' | 'In-Use' | 'Lost';
   updatedAt?: string;
@@ -56,6 +57,7 @@ export interface Visitor {
   suiteNumber: string;
   cardId: number;
   cardNumber: string;
+  cardSeq?: number | null;
   checkInAt: string;
   checkOutAt: string | null;
   status: 'Checked-In' | 'Checked-Out';

@@ -26,8 +26,31 @@ export function VisitorHistoryView({
   const [status, setStatus] = useState('');
 
   const [visitors, setVisitors] = useState<Visitor[]>([]);
+  const [addedByOptions, setAddedByOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ visitors: Visitor[] }>('/visitors')
+      .then((res) => {
+        if (!active) return;
+        const names = Array.from(
+          new Set(
+            res.visitors
+              .map((v) => v.addedByName?.trim())
+              .filter((n): n is string => Boolean(n))
+          )
+        ).sort((a, b) => a.localeCompare(b));
+        setAddedByOptions(names);
+      })
+      .catch(() => {
+        // Ignore dropdown preload errors; main table fetch handles errors
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (initialSearch) {
@@ -190,13 +213,18 @@ export function VisitorHistoryView({
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">Added By</label>
-            <input
-              type="text"
+            <select
               value={addedBy}
               onChange={(e) => setAddedBy(e.target.value)}
-              placeholder="Front desk or admin name..."
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
-            />
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
+            >
+              <option value="">All Staff</option>
+              {addedByOptions.map((staffName) => (
+                <option key={staffName} value={staffName}>
+                  {staffName}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">Status</label>

@@ -225,7 +225,7 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-          User Management (Admin Only)
+          User Management
         </h1>
         <p className="text-sm text-slate-500">
           Provision staff accounts, assign RBAC roles, toggle account status, and reset passwords.
@@ -260,9 +260,6 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
           </div>
           <div>
             <h2 className="text-base font-bold text-slate-900">Create Staff Account</h2>
-            <p className="text-xs text-slate-500">
-              Only Administrators can register new system users.
-            </p>
           </div>
         </div>
 
@@ -274,7 +271,7 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="e.g. Nadia Rahman"
+              placeholder="Enter Full Name"
               className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
             />
           </div>
@@ -285,7 +282,7 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="e.g. nadia@ayalcorp.com"
+              placeholder="Enter Email"
               className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
             />
           </div>
@@ -296,7 +293,7 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="e.g. +880-1711-556677"
+              placeholder="Enter Phone Number"
               className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
             />
           </div>
@@ -310,7 +307,7 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
+              placeholder="Enter Password"
               className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
             />
           </div>
@@ -324,7 +321,7 @@ export function UserManagementView({ currentUserId }: UserManagementViewProps) {
               minLength={6}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Re-enter initial password"
+              placeholder="Enter Password"
               className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
             />
           </div>

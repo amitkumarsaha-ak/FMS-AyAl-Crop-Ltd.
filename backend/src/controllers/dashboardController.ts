@@ -90,6 +90,7 @@ export function getDashboardStats(req: AuthenticatedRequest, res: Response): voi
       .prepare(
         `SELECT COUNT(*) as count FROM visitor_cards vc
          WHERE vc.status = 'Available'
+           AND vc.deleted_at IS NULL
            AND (
              EXISTS (SELECT 1 FROM offices o WHERE o.id = vc.office_id AND o.deleted_at IS NULL)
              OR EXISTS (SELECT 1 FROM visitor_card_offices vco JOIN offices o ON o.id = vco.office_id WHERE vco.card_id = vc.id AND o.deleted_at IS NULL)
@@ -102,8 +103,11 @@ export function getDashboardStats(req: AuthenticatedRequest, res: Response): voi
     db
       .prepare(
         `SELECT COUNT(*) as count FROM visitor_cards vc
-         WHERE EXISTS (SELECT 1 FROM offices o WHERE o.id = vc.office_id AND o.deleted_at IS NULL)
-            OR EXISTS (SELECT 1 FROM visitor_card_offices vco JOIN offices o ON o.id = vco.office_id WHERE vco.card_id = vc.id AND o.deleted_at IS NULL)`
+         WHERE vc.deleted_at IS NULL
+           AND (
+             EXISTS (SELECT 1 FROM offices o WHERE o.id = vc.office_id AND o.deleted_at IS NULL)
+             OR EXISTS (SELECT 1 FROM visitor_card_offices vco JOIN offices o ON o.id = vco.office_id WHERE vco.card_id = vc.id AND o.deleted_at IS NULL)
+           )`
       )
       .get() as { count: number }
   ).count;
@@ -175,9 +179,11 @@ export function getDashboardStats(req: AuthenticatedRequest, res: Response): voi
   const officesWithCardsRows = db
     .prepare(
       `SELECT DISTINCT office_id as officeId FROM (
-         SELECT office_id FROM visitor_cards WHERE office_id IS NOT NULL
+         SELECT office_id FROM visitor_cards WHERE office_id IS NOT NULL AND deleted_at IS NULL
          UNION
-         SELECT office_id FROM visitor_card_offices
+         SELECT vco.office_id FROM visitor_card_offices vco
+         JOIN visitor_cards vc ON vc.id = vco.card_id
+         WHERE vc.deleted_at IS NULL
        )`
     )
     .all() as Array<{ officeId: number }>;

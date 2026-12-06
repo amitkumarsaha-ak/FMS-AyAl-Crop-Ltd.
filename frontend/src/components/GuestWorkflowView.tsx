@@ -11,41 +11,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import { apiRequest, ApiError } from '@/lib/api';
+import { formatCompanyCardLabel } from '@/lib/cardFormat';
 import { Office, VisitorCard, Visitor, User } from '@/types';
 import { VisitorTable } from './VisitorTable';
 
 interface GuestWorkflowViewProps {
   currentUser: User;
   onDataChanged: () => void;
-}
-
-const LEGAL_SUFFIXES = new Set([
-  'plc',
-  'ltd',
-  'ltd.',
-  'limited',
-  'pvt',
-  'pvt.',
-  '(pvt.)',
-  '(pvt)',
-  'inc',
-  'inc.',
-  'corp',
-  'corp.',
-  '&',
-]);
-
-function getCompanyCardPrefix(companyName: string): string {
-  const words = companyName
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (words.length === 0) return 'CARD';
-  if (words.length === 1) return words[0].toUpperCase();
-
-  const meaningful = words.filter((w) => !LEGAL_SUFFIXES.has(w.toLowerCase()));
-  const source = meaningful.length > 0 ? meaningful : words;
-  return source.map((w) => w.replace(/[^a-zA-Z0-9]/g, '').charAt(0).toUpperCase()).join('') || 'CARD';
 }
 
 export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowViewProps) {
@@ -101,7 +73,7 @@ export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowV
         `/cards?officeId=${companyId}`
       );
       const available = cardsRes.cards
-        .map((c, idx) => ({ ...c, cardIndex: idx + 1 }))
+        .map((c, idx) => ({ ...c, cardIndex: c.cardSeq ?? idx + 1 }))
         .filter((c) => c.status === 'Available');
       setAvailableCards(available);
       setCardId(available.length > 0 ? String(available[0].id) : '');
@@ -235,9 +207,6 @@ export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowV
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900">New Guest Check-In</h2>
-              <p className="text-xs text-slate-500">
-                Check-in timestamp and officer attribution are captured automatically.
-              </p>
             </div>
           </div>
 
@@ -264,7 +233,7 @@ export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowV
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="e.g. +880-1711-123456"
+              placeholder="Enter Phone Number"
               className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
             />
           </div>
@@ -280,7 +249,7 @@ export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowV
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Tariqul Islam"
+                placeholder="Enter Full Name"
                 className="flex-1 px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
               />
               <button
@@ -356,17 +325,13 @@ export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowV
               ) : availableCards.length === 0 ? (
                 <option value="">No available cards for this company</option>
               ) : (
-                availableCards.map((c) => {
-                  const prefix = selectedCompany
-                    ? getCompanyCardPrefix(selectedCompany.companyName)
-                    : 'CARD';
-                  const num = String(c.cardIndex).padStart(2, '0');
-                  return (
-                    <option key={c.id} value={c.id}>
-                      {prefix} -{num}
-                    </option>
-                  );
-                })
+                availableCards.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {selectedCompany
+                      ? formatCompanyCardLabel(selectedCompany.companyName, c.cardIndex)
+                      : `CARD -${String(c.cardIndex).padStart(2, '0')}`}
+                  </option>
+                ))
               )}
             </select>
           </div>
@@ -380,7 +345,7 @@ export function GuestWorkflowView({ currentUser, onDataChanged }: GuestWorkflowV
               type="text"
               value={purposeOfVisit}
               onChange={(e) => setPurposeOfVisit(e.target.value)}
-              placeholder="e.g. Vendor Contract Meeting"
+              placeholder="Reason for Visit"
               className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
             />
           </div>

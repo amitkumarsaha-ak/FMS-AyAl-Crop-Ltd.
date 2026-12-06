@@ -53,8 +53,10 @@ export function initializeSchema(): void {
     CREATE TABLE IF NOT EXISTS visitor_cards (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       card_number TEXT NOT NULL UNIQUE,
+      card_seq INTEGER NULL,
       office_id INTEGER NULL REFERENCES offices(id) ON DELETE CASCADE,
       status TEXT NOT NULL DEFAULT 'Available' CHECK (status IN ('Available', 'In-Use', 'Lost')),
+      deleted_at TEXT NULL,
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -81,12 +83,67 @@ export function initializeSchema(): void {
     CREATE INDEX IF NOT EXISTS idx_offices_floor_number ON offices(floor_number);
   `);
 
-  // Migrate existing visitor_cards table if office_id column is missing
+  // Migrate existing visitor_cards table if office_id, card_seq, or deleted_at columns are missing
   const cardCols = db.prepare('PRAGMA table_info(visitor_cards)').all() as Array<{ name: string }>;
   if (!cardCols.some((c) => c.name === 'office_id')) {
     db.exec('ALTER TABLE visitor_cards ADD COLUMN office_id INTEGER NULL REFERENCES offices(id) ON DELETE CASCADE');
   }
+  if (!cardCols.some((c) => c.name === 'card_seq')) {
+    db.exec('ALTER TABLE visitor_cards ADD COLUMN card_seq INTEGER NULL');
+  }
+  if (!cardCols.some((c) => c.name === 'deleted_at')) {
+    db.exec('ALTER TABLE visitor_cards ADD COLUMN deleted_at TEXT NULL');
+  }
   db.exec('CREATE INDEX IF NOT EXISTS idx_visitor_cards_office_id ON visitor_cards(office_id)');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_visitor_cards_deleted_at ON visitor_cards(deleted_at)');
+
+  // Backfill per-company card_seq starting from 1 (01) for any legacy cards missing card_seq
+  const missingSeqCount = (
+    db.prepare('SELECT COUNT(*) as count FROM visitor_cards WHERE card_seq IS NULL AND deleted_at IS NULL').get() as {
+      count: number;
+    }
+  ).count;
+  if (missingSeqCount > 0) {
+    const cardsToBackfill = db
+      .prepare(
+        `SELECT id, office_id AS officeId
+         FROM visitor_cards
+         WHERE deleted_at IS NULL
+         ORDER BY COALESCE(office_id, 0) ASC, CAST(card_number AS INTEGER) ASC, id ASC`
+      )
+      .all() as Array<{ id: number; officeId: number | null }>;
+
+    const seqByOffice = new Map<number, number>();
+    const updateSeq = db.prepare('UPDATE visitor_cards SET card_seq = ? WHERE id = ? AND card_seq IS NULL');
+    // Track existing max seq per office first
+    const existingMaxRows = db
+      .prepare(
+        `SELECT COALESCE(office_id, 0) AS officeKey, COALESCE(MAX(card_seq), 0) AS maxSeq
+         FROM visitor_cards
+         WHERE deleted_at IS NULL AND card_seq IS NOT NULL
+         GROUP BY COALESCE(office_id, 0)`
+      )
+      .all() as Array<{ officeKey: number; maxSeq: number }>;
+    for (const r of existingMaxRows) {
+      seqByOffice.set(r.officeKey, r.maxSeq);
+    }
+
+    db.exec('BEGIN');
+    try {
+      for (const card of cardsToBackfill) {
+        const key = card.officeId ?? 0;
+        const next = (seqByOffice.get(key) ?? 0) + 1;
+        const result = updateSeq.run(next, card.id);
+        if (result.changes > 0) {
+          seqByOffice.set(key, next);
+        }
+      }
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+  }
 
   // Migrate existing offices table if deleted_at column is missing
   const officeCols = db.prepare('PRAGMA table_info(offices)').all() as Array<{ name: string }>;

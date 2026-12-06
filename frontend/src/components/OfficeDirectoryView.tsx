@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiRequest, ApiError } from '@/lib/api';
+import { formatCompanyCardLabel } from '@/lib/cardFormat';
 import { Office, UserRole, VisitorCard } from '@/types';
 
 interface OfficeDirectoryViewProps {
@@ -44,6 +45,8 @@ export function OfficeDirectoryView({ userRole, onDataChanged }: OfficeDirectory
   const [existingCards, setExistingCards] = useState<VisitorCard[]>([]);
   const [loadingCompanyCards, setLoadingCompanyCards] = useState(false);
   const [addingCards, setAddingCards] = useState(false);
+  const [deletingCardId, setDeletingCardId] = useState<number | null>(null);
+  const [cardModalError, setCardModalError] = useState<string | null>(null);
 
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
@@ -100,7 +103,10 @@ export function OfficeDirectoryView({ userRole, onDataChanged }: OfficeDirectory
           uniqueMap.set(card.id, card);
         }
       }
-      setExistingCards(Array.from(uniqueMap.values()));
+      const sorted = Array.from(uniqueMap.values()).sort(
+        (a, b) => (a.cardSeq ?? Number(a.cardNumber)) - (b.cardSeq ?? Number(b.cardNumber))
+      );
+      setExistingCards(sorted);
     } catch {
       setExistingCards([]);
     } finally {
@@ -224,7 +230,25 @@ export function OfficeDirectoryView({ userRole, onDataChanged }: OfficeDirectory
   const openAddCardModal = (officeId?: number) => {
     setSelectedCardOfficeIds(officeId ? [officeId] : []);
     setAddCardCount(5);
+    setCardModalError(null);
     setCardModalOpen(true);
+  };
+
+  const handleDeleteCard = async (cardId: number) => {
+    setCardModalError(null);
+    setDeletingCardId(cardId);
+    try {
+      await apiRequest<{ message: string }>(`/cards/${cardId}`, {
+        method: 'DELETE',
+      });
+      await loadCardsForCompanies(selectedCardOfficeIds);
+      await fetchOffices();
+      onDataChanged();
+    } catch (err) {
+      setCardModalError(err instanceof ApiError ? err.message : 'Failed to delete visitor card');
+    } finally {
+      setDeletingCardId(null);
+    }
   };
 
   const toggleCardOfficeSelection = (officeId: number) => {
@@ -258,6 +282,7 @@ export function OfficeDirectoryView({ userRole, onDataChanged }: OfficeDirectory
         type: 'error',
         text: err instanceof ApiError ? err.message : 'Failed to add visitor cards',
       });
+      setCardModalError(err instanceof ApiError ? err.message : 'Failed to add visitor cards');
     } finally {
       setAddingCards(false);
     }
@@ -301,16 +326,13 @@ export function OfficeDirectoryView({ userRole, onDataChanged }: OfficeDirectory
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900">Register New Office</h2>
-              <p className="text-xs text-slate-500">
-                Assign one or more companies to an available floor in the building.
-              </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Floor Number (1–19) *
+                Floor Number *
               </label>
               <select
                 value={availableFloors.length > 0 ? floorNumber : ''}
@@ -343,7 +365,7 @@ export function OfficeDirectoryView({ userRole, onDataChanged }: OfficeDirectory
                     onChange={(e) => handleUpdateCompanyField(index, e.target.value)}
                     placeholder={
                       index === 0
-                        ? 'e.g. AYAL AgriTech Division'
+                        ? 'Enter Company Name'
                         : `Additional Company Name #${index + 1}`
                     }
                     className="flex-1 px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
@@ -382,7 +404,7 @@ export function OfficeDirectoryView({ userRole, onDataChanged }: OfficeDirectory
                 type="text"
                 value={contactPerson}
                 onChange={(e) => setContactPerson(e.target.value)}
-                placeholder="e.g. Mahmudul Hasan (optional)"
+                placeholder="Enter Contact Number"
                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
               />
             </div>
@@ -395,7 +417,7 @@ export function OfficeDirectoryView({ userRole, onDataChanged }: OfficeDirectory
                 type="tel"
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
-                placeholder="e.g. +880-1711-001402 (optional)"
+                placeholder="Enter Phone Number"
                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary"
               />
             </div>
@@ -704,26 +726,49 @@ export function OfficeDirectoryView({ userRole, onDataChanged }: OfficeDirectory
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Existing Cards
+                  Existing Cards ({existingCards.length})
                 </label>
-                <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 min-h-[44px] flex flex-wrap gap-1.5 items-center">
+                {cardModalError && (
+                  <p className="mb-1.5 text-xs text-red-600 font-medium">{cardModalError}</p>
+                )}
+                <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 min-h-[44px] max-h-36 overflow-y-auto flex flex-wrap gap-1.5 items-center">
                   {loadingCompanyCards ? (
                     <span className="text-xs text-slate-500">Loading cards...</span>
                   ) : existingCards.length === 0 ? (
                     <span className="text-xs text-slate-500">No cards assigned yet.</span>
                   ) : (
-                    existingCards.map((c) => (
-                      <span
-                        key={c.id}
-                        className={`px-2 py-0.5 rounded text-xs font-mono font-semibold border ${
-                          c.status === 'Available'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : 'bg-amber-50 text-amber-700 border-amber-200'
-                        }`}
-                      >
-                        #{c.cardNumber}
-                      </span>
-                    ))
+                    existingCards.map((c, idx) => {
+                      const cardOffice =
+                        offices.find((o) => o.id === c.officeId) ??
+                        offices.find((o) => o.id === selectedCardOfficeIds[0]);
+                      const label = cardOffice
+                        ? formatCompanyCardLabel(cardOffice.companyName, c.cardSeq ?? idx + 1)
+                        : `#${String(c.cardSeq ?? idx + 1).padStart(2, '0')}`;
+                      return (
+                        <span
+                          key={c.id}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-semibold border ${
+                            c.status === 'Available'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-amber-50 text-amber-700 border-amber-200'
+                          }`}
+                        >
+                          <span>{label}</span>
+                          {c.status !== 'In-Use' && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCard(c.id)}
+                              disabled={deletingCardId === c.id}
+                              title={`Delete ${label}`}
+                              aria-label={`Delete ${label}`}
+                              className="ml-0.5 text-slate-400 hover:text-red-600 disabled:opacity-40 transition"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
+                        </span>
+                      );
+                    })
                   )}
                 </div>
               </div>

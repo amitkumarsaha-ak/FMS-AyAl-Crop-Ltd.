@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { LogOut, Trash2, CreditCard, Building } from 'lucide-react';
+import { formatCompanyCardLabel } from '@/lib/cardFormat';
 import { Visitor, UserRole } from '@/types';
 
 interface VisitorTableProps {
@@ -80,14 +81,15 @@ export function VisitorTable({
                 <div className="flex items-center gap-1.5 text-slate-800 font-medium">
                   <Building className="w-3.5 h-3.5 text-brand-primary shrink-0" />
                   <span>Floor {v.floorNumber}</span>
-                  <span className="text-slate-400">•</span>
-                  <span>Suite {v.suiteNumber}</span>
                 </div>
                 <p className="text-xs text-slate-500 truncate max-w-[200px]">{v.officeName}</p>
               </td>
               <td className="px-4 py-3 whitespace-nowrap">
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 text-slate-800 font-mono text-xs font-semibold">
-                  <CreditCard className="w-3.5 h-3.5 text-brand-primary" />#{v.cardNumber}
+                  <CreditCard className="w-3.5 h-3.5 text-brand-primary" />
+                  {v.cardSeq != null
+                    ? formatCompanyCardLabel(v.officeName, v.cardSeq)
+                    : `#${v.cardNumber}`}
                 </span>
               </td>
               <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-600 space-y-0.5">

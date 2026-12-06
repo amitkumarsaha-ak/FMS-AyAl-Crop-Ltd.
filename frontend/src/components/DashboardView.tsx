@@ -11,8 +11,6 @@ import {
   History,
   X,
   Download,
-  Building2,
-  CreditCard,
   ArrowUpRight,
   UserPlus,
   Clock,
@@ -201,8 +199,7 @@ export function DashboardView({
             Building Operations Dashboard
           </h1>
           <p className="text-sm text-slate-500">
-            Real-time analytics for AYAL Crop Limited. Click any KPI card to inspect
-            the exact visitor list.
+            Real-time analytics for AYAL Crop Limited.
           </p>
         </div>
 
@@ -346,57 +343,6 @@ export function DashboardView({
             </button>
           );
         })}
-      </div>
-
-      {/* Building Capacity & Pass Card Overview */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Corporate Tower
-            </p>
-            <h3 className="text-lg font-bold text-slate-900">
-              {stats?.building.activeOffices ?? 0} Active Tenant Offices
-            </h3>
-            <p className="text-sm text-slate-500">
-              All building floors configured with company-wise visitor pass routing.
-            </p>
-          </div>
-          <div className="p-3.5 rounded-xl bg-brand-primary-subtle text-brand-primary">
-            <Building2 className="w-7 h-7" />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
-          <div className="space-y-1 flex-1 pr-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Physical Visitor Pass Inventory
-            </p>
-            <h3 className="text-lg font-bold text-slate-900">
-              {stats?.building.availableCards ?? 0} of {stats?.building.totalCards ?? 50} Cards
-              Available
-            </h3>
-            <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-2">
-              <div
-                className="bg-brand-primary h-full rounded-full transition-all"
-                style={{
-                  width: `${
-                    stats
-                      ? Math.round(
-                          ((stats.building.totalCards - stats.building.availableCards) /
-                            stats.building.totalCards) *
-                            100
-                        )
-                      : 0
-                  }%`,
-                }}
-              />
-            </div>
-          </div>
-          <div className="p-3.5 rounded-xl bg-brand-primary-subtle text-brand-primary">
-            <CreditCard className="w-7 h-7" />
-          </div>
-        </div>
       </div>
 
       {/* Building & Tenant Insights: Visual Floor Stack + Quiet Offices */}

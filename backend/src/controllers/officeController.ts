@@ -49,9 +49,11 @@ export function listOffices(req: AuthenticatedRequest, res: Response): void {
       o.updated_at AS updatedAt,
       (SELECT COUNT(*) FROM visitor_cards vc
        WHERE vc.status = 'Available'
+         AND vc.deleted_at IS NULL
          AND (vc.office_id = o.id OR EXISTS (SELECT 1 FROM visitor_card_offices vco WHERE vco.card_id = vc.id AND vco.office_id = o.id))) AS availableCardsCount,
       (SELECT COUNT(*) FROM visitor_cards vc
-       WHERE vc.office_id = o.id OR EXISTS (SELECT 1 FROM visitor_card_offices vco WHERE vco.card_id = vc.id AND vco.office_id = o.id)) AS totalCardsCount
+       WHERE vc.deleted_at IS NULL
+         AND (vc.office_id = o.id OR EXISTS (SELECT 1 FROM visitor_card_offices vco WHERE vco.card_id = vc.id AND vco.office_id = o.id))) AS totalCardsCount
     FROM offices o
     ${whereClause}
     ORDER BY o.floor_number ASC, o.id ASC
@@ -266,13 +268,30 @@ export function addOfficeCards(req: AuthenticatedRequest, res: Response): void {
     return;
   }
 
+  // Check how many cards are already added for the target company/offices and continue sequence from there (starting at 01)
+  const existingSeqRow = db
+    .prepare(
+      `SELECT COALESCE(MAX(vc.card_seq), 0) AS maxSeq, COUNT(*) AS existingCount
+       FROM visitor_cards vc
+       WHERE vc.deleted_at IS NULL
+         AND (
+           vc.office_id IN (${targetPlaceholders})
+           OR EXISTS (
+             SELECT 1 FROM visitor_card_offices vco
+             WHERE vco.card_id = vc.id AND vco.office_id IN (${targetPlaceholders})
+           )
+         )`
+    )
+    .get(...targetOfficeIds, ...targetOfficeIds) as { maxSeq: number; existingCount: number };
+  let nextSeq = Math.max(Number(existingSeqRow.maxSeq), Number(existingSeqRow.existingCount)) + 1;
+
   const maxRow = db
     .prepare('SELECT COALESCE(MAX(CAST(card_number AS INTEGER)), 100) AS maxNum FROM visitor_cards')
     .get() as { maxNum: number };
   let nextNum = Number(maxRow.maxNum) + 1;
 
   const insertCard = db.prepare(
-    "INSERT INTO visitor_cards (card_number, office_id, status) VALUES (?, ?, 'Available')"
+    "INSERT INTO visitor_cards (card_number, card_seq, office_id, status) VALUES (?, ?, ?, 'Available')"
   );
   const insertCardOffice = db.prepare(
     'INSERT OR IGNORE INTO visitor_card_offices (card_id, office_id) VALUES (?, ?)'
@@ -282,7 +301,7 @@ export function addOfficeCards(req: AuthenticatedRequest, res: Response): void {
   db.exec('BEGIN');
   try {
     for (let i = 0; i < count; i++) {
-      const result = insertCard.run(String(nextNum++), targetOfficeIds[0]);
+      const result = insertCard.run(String(nextNum++), nextSeq++, targetOfficeIds[0]);
       const newCardId = Number(result.lastInsertRowid);
       createdIds.push(newCardId);
       for (const oid of targetOfficeIds) {
@@ -298,8 +317,8 @@ export function addOfficeCards(req: AuthenticatedRequest, res: Response): void {
   const placeholders = createdIds.map(() => '?').join(', ');
   const cards = db
     .prepare(
-      `SELECT id, card_number AS cardNumber, office_id AS officeId, status, updated_at AS updatedAt
-       FROM visitor_cards WHERE id IN (${placeholders}) ORDER BY id ASC`
+      `SELECT id, card_number AS cardNumber, card_seq AS cardSeq, office_id AS officeId, status, updated_at AS updatedAt
+       FROM visitor_cards WHERE id IN (${placeholders}) ORDER BY card_seq ASC, id ASC`
     )
     .all(...createdIds);
 
@@ -312,4 +331,41 @@ export function addOfficeCards(req: AuthenticatedRequest, res: Response): void {
     cards,
     message: `${count} visitor card${count > 1 ? 's' : ''} added for ${companySummary}`,
   });
+}
+
+export function deleteOfficeCard(req: AuthenticatedRequest, res: Response): void {
+  const cardId = Number(req.params.id);
+  if (!Number.isInteger(cardId) || cardId <= 0) {
+    res.status(400).json({ message: 'Invalid card ID' });
+    return;
+  }
+
+  const card = db
+    .prepare('SELECT id, card_number AS cardNumber, card_seq AS cardSeq, status, deleted_at AS deletedAt FROM visitor_cards WHERE id = ?')
+    .get(cardId) as
+    | { id: number; cardNumber: string; cardSeq: number | null; status: string; deletedAt: string | null }
+    | undefined;
+
+  if (!card || card.deletedAt !== null) {
+    res.status(404).json({ message: 'Visitor card not found' });
+    return;
+  }
+
+  if (card.status === 'In-Use') {
+    res.status(409).json({ message: 'Cannot delete a visitor card that is currently In-Use.' });
+    return;
+  }
+
+  const hasVisitorHistory = db
+    .prepare('SELECT 1 FROM visitors WHERE card_id = ? LIMIT 1')
+    .get(cardId);
+
+  if (hasVisitorHistory) {
+    // Soft-delete to preserve historical Checked-Out visitor logs (ON DELETE RESTRICT)
+    db.prepare("UPDATE visitor_cards SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ?").run(cardId);
+  } else {
+    db.prepare('DELETE FROM visitor_cards WHERE id = ?').run(cardId);
+  }
+
+  res.json({ message: 'Visitor card deleted successfully' });
 }
